@@ -1,0 +1,17 @@
+{
+  "name": "rutina-20min-recomp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App de entrenamiento de 20 minutos con imágenes, cronómetro y progresión",
+  "scripts": {
+    "cap:init": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
