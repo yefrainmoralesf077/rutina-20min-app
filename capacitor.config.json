@@ -1,9 +1,14 @@
 {
-  "appId": "com.rutina20min.recomp",
+  "appId": "com.recomp20.app",
   "appName": "20 Min Al Día",
   "webDir": "www",
-  "bundledWebRuntime": false,
-  "android": {
-    "backgroundColor": "#090d16"
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#090d0c"
+    }
   }
 }
