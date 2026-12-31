@@ -1,1 +1,75 @@
+name: Compilar APK Android
 
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Sincronizar index.html v3 hacia www/
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Instalar dependencias de Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Compilar Tailwind CSS offline
+        run: |
+          npm install --no-save tailwindcss@3.4.17
+          printf '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n' > src-tw.css
+          cat << 'CFG' > tailwind.config.js
+          module.exports = {
+            darkMode: 'class',
+            content: ['./www/index.html'],
+            theme: {
+              extend: {
+                fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+                colors: {
+                  surface: { 950: '#090d0c', 900: '#111816', 800: '#192421', 700: '#24332f' },
+                  accent: { 400: '#34d399', 500: '#10b981', 600: '#059669' }
+                }
+              }
+            }
+          };
+          CFG
+          npx tailwindcss -i src-tw.css -o www/tailwind.css --minify
+          sed -i '/cdn\.tailwindcss\.com/c\  <link rel="stylesheet" href="tailwind.css" />' www/index.html
+
+      - name: Generar proyecto Android nativo
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Compilar APK (debug)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Subir APK listo para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: rutina-20min-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
